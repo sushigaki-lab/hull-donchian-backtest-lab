@@ -59,6 +59,8 @@ jobs:
             jpx_stocks.csv
             history_summary.csv
             history_errors.csv
+            history_rejected_rows.csv
+            history_retries.csv
           retention-days: 14
 
       - name: Upload market history
