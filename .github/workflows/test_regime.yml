@@ -1,0 +1,60 @@
+name: Regime Filter Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regime-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check required files
+        run: |
+          ls -la
+          test -f indicator_engine.py
+          test -f backtest_engine.py
+          test -f regime_filter.py
+          test -f test_indicators.py
+          test -f test_regime.py
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          pip install numpy pandas yfinance pyarrow
+
+      - name: Test indicator engine
+        run: python indicator_engine.py
+
+      - name: Test backtest engine
+        run: python backtest_engine.py
+
+      - name: Test regime filter
+        run: python regime_filter.py
+
+      - name: Prepare historical data
+        run: python test_indicators.py
+
+      - name: Run 720 backtest conditions
+        run: python -u test_regime.py
+
+      - name: Upload regime test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regime-test-results
+          path: |
+            regime_test/
+            indicator_test/fuji_electric_prices.csv
+            indicator_test/indicator_summary.csv
+          retention-days: 14
