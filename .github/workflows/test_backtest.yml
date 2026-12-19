@@ -1,0 +1,48 @@
+name: Backtest Engine Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backtest-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          pip install numpy pandas yfinance pyarrow
+
+      - name: Test indicator engine
+        run: python indicator_engine.py
+
+      - name: Test backtest engine
+        run: python backtest_engine.py
+
+      - name: Prepare historical data
+        run: python test_indicators.py
+
+      - name: Run 72 backtest conditions
+        run: python test_backtest.py
+
+      - name: Upload backtest results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backtest-test-results
+          path: |
+            backtest_test/
+            indicator_test/indicator_summary.csv
+            indicator_test/fuji_electric_prices.csv
+          retention-days: 14
